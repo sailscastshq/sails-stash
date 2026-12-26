@@ -35,6 +35,16 @@ await sails.cache.fetch(
 )
 ```
 
+### Doing something only once
+
+`add()` stores a value only if the key doesn't exist yet, and resolves to `true` if it did. This is atomic in every store, so when several requests (or, with Redis and SQLite, several processes) call it at the same time, exactly one of them gets `true`:
+
+```js
+if (await sails.cache.add('daily-report', true, 60 * 60)) {
+  await sails.helpers.sendDailyReport()
+}
+```
+
 ## Using Redis for Production
 
 When you're ready to deploy to production, you can optionally switch to Redis for persistent, distributed caching.
