@@ -77,6 +77,25 @@ That's it! Your application will now use Redis for caching in production while s
 
 Check out the [documentation](https://docs.sailscasts.com/stash) for more ways to setup and use Sails Stash.
 
+## Counters
+
+`increment()` and `decrement()` change an integer atomically and resolve to its new value, so no update is lost when several requests or processes count at the same time:
+
+```js
+await sails.cache.increment('downloads') // 1
+await sails.cache.increment('downloads', 5) // 6
+await sails.cache.decrement('downloads') // 5
+```
+
+A missing counter starts at 0. The optional third argument is a time to live in seconds. It applies only when the counter is created, and later calls don't extend it. That makes a fixed-window rate limit one call:
+
+```js
+const hits = await sails.cache.increment(`login:${this.req.ip}`, 1, 60)
+if (hits > 5) throw 'tooManyRequests'
+```
+
+Read a counter with `get()`, reset it with `delete()`. Incrementing a value that isn't an integer throws.
+
 ## Contributing
 
 If you're interested in contributing to Sails Content, please read our [contributing guide](https://github.com/sailscastshq/sails-stash/blob/develop/.github/CONTRIBUTING.md).
