@@ -45,6 +45,22 @@ if (await sails.cache.add('daily-report', true, 60 * 60)) {
 }
 ```
 
+### Locks
+
+`lock()` keeps two processes from doing the same work at the same time. It tries once, without waiting:
+
+```js
+const lock = await sails.cache.lock('lock:import', 60)
+if (!lock.acquired) return
+try {
+  await sails.helpers.importProducts()
+} finally {
+  await lock.release()
+}
+```
+
+The second argument is required: it's the number of seconds after which the lock expires by itself, in case the process crashes. Choose it longer than the work takes. If the lock expired and someone else took it in the meantime, `release()` leaves their lock alone and resolves to `false`. Locks live in the cache, so `destroy()` removes them too.
+
 ## Using Redis for Production
 
 When you're ready to deploy to production, you can optionally switch to Redis for persistent, distributed caching.

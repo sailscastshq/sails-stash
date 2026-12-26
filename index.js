@@ -58,6 +58,7 @@ module.exports = function defineSailsCacheHook(sails) {
         pull: cacheStore.pull.bind(cacheStore),
         forever: cacheStore.forever.bind(cacheStore),
         destroy: cacheStore.destroy.bind(cacheStore),
+        lock: cacheStore.lock.bind(cacheStore),
         store: function (cachestore) {
           return getCacheStore(cachestore)
         },
